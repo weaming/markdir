@@ -132,6 +132,7 @@ var md = goldmark.New(
 		extension.Typographer, // 智能标点
 		extension.Linkify,     // URL 自动链接
 		extension.NewCJK(),    // CJK 换行优化
+		newMathExtension(),    // $...$ / $$...$$ 数学公式
 	),
 	goldmark.WithRendererOptions(goldmarkHTML.WithUnsafe()),
 )

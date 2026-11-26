@@ -1,6 +1,6 @@
 package main
 
-const MDTemplate = `
+const MDTemplate = `<!DOCTYPE html>
 <html>
   <head>
 	<meta http-equiv="content-Type" content="text/html; charset=UTF-8" />
@@ -215,6 +215,7 @@ const MDTemplate = `
       }
 
       ` + mermaidCSS + `
+      ` + mathCSS + `
 
       .markdown-body table {
         display: block;
@@ -445,9 +446,11 @@ const MDTemplate = `
           word-wrap: break-word;
         }
 
-        .markdown-body .mermaid-diagram {
+        .markdown-body .mermaid-diagram,
+        .markdown-body .math-block {
           page-break-inside: avoid;
           background: transparent;
+          overflow-x: visible;
         }
 
         .markdown-body h1,
@@ -502,6 +505,7 @@ const MDTemplate = `
   ` + imageExportScript + `
   ` + codeCellScript + `
   ` + mermaidScript + `
+  ` + mathScript + `
   </body>
 </html>`
 

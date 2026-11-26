@@ -68,17 +68,46 @@ const imageExportScript = `<script>
           return name.replace(/\.md$/i, "") + ".png";
         }
 
-        // 等待 mermaid 渲染完成，否则截图里会缺少图表
+        // 等待 mermaid 与数学公式渲染完成，否则截图里会缺少图表或公式
         function waitForDiagrams() {
           return window.markdirMermaidReady || Promise.resolve();
+        }
+
+        function waitForMath() {
+          return window.markdirMathReady || Promise.resolve();
+        }
+
+        // 导出前将超出正文宽度的块级公式等比缩小，避免 PNG 中被裁切
+        function fitWideMathBlocks() {
+          var restore = [];
+          var blocks = target.querySelectorAll(".math-block");
+          blocks.forEach(function (block) {
+            var inner = block.querySelector(".katex-display > .katex");
+            if (!inner) return;
+            var available = block.clientWidth;
+            var actual = inner.scrollWidth;
+            if (available > 0 && actual > available) {
+              var prevSize = inner.style.fontSize;
+              var ratio = available / actual;
+              inner.style.fontSize = (ratio * 100).toFixed(2) + "%";
+              restore.push(function () {
+                inner.style.fontSize = prevSize;
+              });
+            }
+          });
+          return function () {
+            restore.forEach(function (fn) { fn(); });
+          };
         }
 
         async function exportImage() {
           if (!window.htmlToImage) {
             throw new Error("PNG 导出组件加载失败，请检查网络连接");
           }
-          await Promise.all([document.fonts.ready, waitForImages(), waitForDiagrams()]);
+          await Promise.all([waitForImages(), waitForDiagrams(), waitForMath()]);
+          await document.fonts.ready;
           target.classList.add("is-exporting-image");
+          var restoreMath = fitWideMathBlocks();
           var dataUrl;
           try {
             dataUrl = await window.htmlToImage.toPng(target, {
@@ -88,6 +117,7 @@ const imageExportScript = `<script>
               style: { margin: "0" },
             });
           } finally {
+            restoreMath();
             target.classList.remove("is-exporting-image");
           }
           var link = document.createElement("a");
